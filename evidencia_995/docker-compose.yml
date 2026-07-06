@@ -1,0 +1,27 @@
+version: '3.9'
+
+services:
+
+  # ── Servidor WebSocket (Node.js + Socket.io) ────────────────────────────────
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: tank1990-server
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  # ── Cliente estático (Nginx) ─────────────────────────────────────────────────
+  tank1990:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tank1990-dev
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/usr/share/nginx/html:ro
+    depends_on:
+      - server
+    restart: unless-stopped
