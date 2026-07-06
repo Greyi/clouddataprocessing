@@ -1,0 +1,565 @@
+:root {
+  --bg-app:      #0d1117;
+  --bg-panel:    #161b22;
+  --bg-editor:   #0d1117;
+  --bg-section:  #1c2230;
+  --border:      #30363d;
+  --accent:      #e67e22;
+  --accent2:     #f39c12;
+  --text:        #c9d1d9;
+  --text-dim:    #6e7681;
+  --text-code:   #79c0ff;
+  --green:       #3fb950;
+  --red:         #f85149;
+  --yellow:      #d29922;
+  --canvas-bg:   #1e2533;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-app);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── App shell ──────────────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  height: 44px;
+  background: var(--bg-panel);
+  border-bottom: 2px solid var(--accent);
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+
+.header-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.header-level {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg-section);
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+/* ── Workspace ──────────────────────────────────────────────────────────── */
+.workspace {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Editor panel ───────────────────────────────────────────────────────── */
+.editor-panel {
+  width: 320px;
+  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.panel-section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* ── Code textarea ──────────────────────────────────────────────────────── */
+.code-editor {
+  width: 100%;
+  height: 240px;
+  background: var(--bg-editor);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-code);
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 10px 12px;
+  resize: none;
+  outline: none;
+  tab-size: 2;
+  transition: border-color 0.2s;
+}
+
+.code-editor:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(230,126,34,0.15);
+}
+
+.code-editor::placeholder { color: var(--text-dim); font-style: italic; }
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.controls-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  flex: 1;
+  padding: 9px 0;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent2); }
+
+.btn-secondary {
+  background: var(--bg-section);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover:not(:disabled) { background: #252c3a; }
+
+/* ── Status bar ─────────────────────────────────────────────────────────── */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-section);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  min-height: 36px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot.idle    { background: var(--text-dim); }
+.status-dot.running { background: var(--green); animation: pulse 0.8s infinite; }
+.status-dot.victory { background: var(--green); }
+.status-dot.defeat  { background: var(--red); }
+.status-dot.error   { background: var(--red); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ── Reference ──────────────────────────────────────────────────────────── */
+.reference { flex: 1; }
+
+.cmd-grid { display: flex; flex-direction: column; gap: 5px; }
+.cmd-grid.dim { opacity: 0.45; }
+
+.cmd-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px;
+  background: var(--bg-section);
+  border-radius: 4px;
+  border-left: 2px solid var(--accent);
+}
+
+.cmd-grid.dim .cmd-item { border-left-color: var(--text-dim); }
+
+.cmd-item code {
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: 12px;
+  color: var(--text-code);
+}
+
+.cmd-item span {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* ── Game area ──────────────────────────────────────────────────────────── */
+.game-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--bg-app);
+  padding: 20px;
+}
+
+.canvas-wrapper {
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  line-height: 0;
+}
+
+#game-canvas { display: block; }
+
+.step-info {
+  display: flex;
+  gap: 24px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+#step-counter, #total-enemies {
+  background: var(--bg-panel);
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+/* ── Overlay de victoria/derrota ────────────────────────────────────────── */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.78);
+  border-radius: 6px;
+}
+
+.overlay-icon { font-size: 48px; margin-bottom: 8px; }
+.overlay-msg  { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.overlay-sub  { font-size: 13px; color: var(--text-dim); }
+
+/* ── Tabs de nivel ──────────────────────────────────────────────────────── */
+.level-tabs {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.level-tab {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: monospace;
+  font-weight: 600;
+  background: var(--bg-section);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.level-tab:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.level-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.level-tab:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ── Botón siguiente nivel ──────────────────────────────────────────────── */
+.btn-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  background: var(--green);
+  border: none;
+  border-radius: 5px;
+  color: #fff;
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-next:hover { opacity: 0.85; }
+
+/* ── Editor wrapper (highlight mirror) ─────────────────────────────────── */
+.editor-wrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.code-highlight,
+.code-editor {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  width: 100%;
+  height: 100%;
+  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 12px;
+  tab-size: 2;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  background: transparent;
+  overflow: auto;
+}
+
+/* El div de highlight está detrás */
+.code-highlight {
+  color: var(--text);
+  pointer-events: none;
+  border: 1px solid var(--border);
+  border-radius: 6px 6px 0 0;
+  background: var(--bg-editor);
+  z-index: 0;
+  user-select: none;
+  overflow: hidden; /* sincronizado vía JS */
+}
+
+/* El textarea está encima con texto transparente */
+.code-editor {
+  color: transparent;
+  caret-color: #c9d1d9;
+  resize: none;
+  z-index: 1;
+  border: 1px solid var(--border);
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+}
+.code-editor:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(230,126,34,0.18);
+}
+
+/* Colores de sintaxis */
+.hl-kw      { color: #c792ea; font-weight: 600; }
+.hl-cmd     { color: #82aaff; }
+.hl-sensor  { color: #ffcb6b; }
+.hl-comment { color: #546e7a; font-style: italic; }
+.hl-brace   { color: #89ddff; }
+
+/* ── Barra de progreso ──────────────────────────────────────────────────── */
+.progress-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.25s linear;
+}
+
+/* ── Pista del nivel ────────────────────────────────────────────────────── */
+.level-hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 4px 8px;
+  background: var(--bg-section);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* Fix: editor-panel uses flex so wrapper fills remaining space */
+.editor-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Lobby overlay (Fase 1 multijugador) ──────────────────────────────────── */
+.lobby-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 17, 23, 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.lobby-overlay.hidden {
+  display: none;
+}
+
+.lobby-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 40px 48px;
+  text-align: center;
+  min-width: 320px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+}
+
+.lobby-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #f1c40f;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.lobby-sub {
+  font-size: 0.8rem;
+  color: #8b949e;
+  margin-bottom: 28px;
+  letter-spacing: 0.05em;
+}
+
+.lobby-status {
+  font-size: 0.95rem;
+  color: #c9d1d9;
+  margin-bottom: 20px;
+}
+
+.lobby-player {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 6px;
+}
+
+.lobby-player.p1 {
+  color: #f1c40f;
+  border: 1px solid #f1c40f44;
+  background: #f1c40f11;
+}
+
+.lobby-player.p2 {
+  color: #c0392b;
+  border: 1px solid #c0392b44;
+  background: #c0392b11;
+}
+
+/* Spinner animado */
+.lobby-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #30363d;
+  border-top-color: #f1c40f;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  margin: 0 auto;
+}
+
+.lobby-spinner.hidden {
+  display: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Botón acento (Acelerar x10) ──────────────────────────────────────────── */
+.btn-accent {
+  background: #1a2a1a;
+  color: #3fb950;
+  border: 1px solid #3fb95066;
+}
+.btn-accent:hover:not(:disabled) {
+  background: #243424;
+  border-color: #3fb950;
+}
+
+/* ── Modal fin de partida ─────────────────────────────────────────────────── */
+.end-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 17, 23, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+}
+.end-modal.hidden { display: none; }
+
+.end-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 40px 48px;
+  text-align: center;
+  min-width: 300px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+}
+
+.end-result {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+.end-result.win  { color: #3fb950; }
+.end-result.lose { color: #f85149; }
+.end-result.draw { color: #e3b341; }
+
+.end-sub {
+  font-size: 0.85rem;
+  color: #8b949e;
+  margin-bottom: 28px;
+}
+
+.end-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.end-waiting {
+  margin-top: 14px;
+  font-size: 0.8rem;
+  color: #8b949e;
+}

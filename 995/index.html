@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tank 1990 — 1vs1 Programación</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Overlay de lobby (conexión / emparejamiento) ──────────────────── -->
+  <div id="lobby-overlay" class="lobby-overlay">
+    <div class="lobby-card">
+      <div class="lobby-title">🎮 TANK 1990</div>
+      <div class="lobby-sub">1vs1 — Modo Programación</div>
+      <div id="lobby-status" class="lobby-status">Conectando al servidor…</div>
+      <div id="lobby-spinner" class="lobby-spinner"></div>
+      <div id="lobby-player" class="lobby-player" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="app">
+
+    <!-- ── Encabezado ──────────────────────────────────────────────────── -->
+    <header class="app-header">
+      <span class="header-title">🎮 TANK 1990</span>
+      <span class="header-sub">1vs1 — Modo Programación</span>
+      <span class="header-level">Programa tu tanque y elimina al enemigo</span>
+    </header>
+
+    <!-- ── Área de trabajo ─────────────────────────────────────────────── -->
+    <div class="workspace">
+
+      <!-- Panel izquierdo: editor -->
+      <aside class="editor-panel">
+
+        <div class="panel-section" style="flex:1;display:flex;flex-direction:column;min-height:0">
+          <div class="section-title">TU CÓDIGO</div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div class="editor-wrapper">
+            <div class="code-highlight" id="code-highlight" aria-hidden="true"></div>
+            <textarea
+              id="code-input"
+              class="code-editor"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+              placeholder="// Escribe aquí el código de tu tanque&#10;avanzar&#10;disparar"
+            ></textarea>
+          </div>
+
+          <div id="level-hint" class="level-hint" style="display:none"></div>
+        </div>
+
+        <div class="panel-section controls-row">
+          <button id="btn-play"  class="btn btn-primary">▶ Ejecutar</button>
+          <button id="btn-reset" class="btn btn-secondary">↺ Reiniciar</button>
+          <button id="btn-speed" class="btn btn-accent" style="display:none">⏩ Acelerar x10</button>
+        </div>
+
+        <div id="status-bar" class="status-bar">
+          <span class="status-dot idle"></span>
+          <span id="status-text">Listo</span>
+        </div>
+
+        <div class="panel-section reference">
+          <div class="section-title">COMANDOS</div>
+          <div class="cmd-grid">
+            <div class="cmd-item"><code class="hl-cmd">avanzar</code><span>Mueve una casilla al frente</span></div>
+            <div class="cmd-item"><code class="hl-cmd">girar_izquierda</code><span>Gira 90° a la izquierda</span></div>
+            <div class="cmd-item"><code class="hl-cmd">girar_derecha</code><span>Gira 90° a la derecha</span></div>
+            <div class="cmd-item"><code class="hl-cmd">disparar</code><span>Dispara en la dirección actual</span></div>
+          </div>
+          <div class="section-title" style="margin-top:10px">LÓGICA</div>
+          <div class="cmd-grid">
+            <div class="cmd-item"><code><span class="hl-kw">while</span> (cond) { }</code><span>Bucle mientras condición</span></div>
+            <div class="cmd-item"><code><span class="hl-kw">if</span> (cond) { } <span class="hl-kw">else</span> { }</code><span>Ejecutar según condición</span></div>
+            <div class="cmd-item"><code class="hl-sensor">frente_bloqueado</code><span>Sensor — true si hay obstáculo</span></div>
+            <div class="cmd-item"><code class="hl-comment">// comentario</code><span>Línea ignorada</span></div>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- Panel derecho: canvas -->
+      <main class="game-area">
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas"></canvas>
+        </div>
+        <div class="step-info">
+          <span style="color:#f1c40f">■ TÚ</span>
+          &nbsp;&nbsp;
+          <span style="color:#c0392b">■ ENEMIGO</span>
+          &nbsp;&nbsp;
+          <span id="step-counter" style="color:#8b949e"></span>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ── Modal fin de partida ──────────────────────────────────────────── -->
+  <div id="end-modal" class="end-modal hidden">
+    <div class="end-card">
+      <div id="end-result" class="end-result">FIN</div>
+      <div id="end-sub"    class="end-sub"></div>
+      <div class="end-buttons">
+        <button id="btn-play-again" class="btn btn-primary">▶ Jugar de nuevo</button>
+        <button id="btn-leave"      class="btn btn-secondary">✖ Salir del match</button>
+      </div>
+      <div id="end-waiting" class="end-waiting" style="display:none">Esperando al rival…</div>
+    </div>
+  </div>
+
+  <!-- Socket.io cliente (servido por nginx → proxy → servidor Node.js) -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="src/js/main.js"></script>
+</body>
+</html>
